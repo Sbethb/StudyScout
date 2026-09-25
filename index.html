@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyScout USD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF3F8; --surface:#FFFFFF; --ink:#0B2545; --muted:#5A6B82; --line:#D5DEE9;
+  --sky:#3E9BD6; --sky-soft:#DCEEFA;
+  --good:#1F8A5B; --good-soft:#DDF2E7; --mid:#B7791F; --mid-soft:#FBEFD9; --bad:#C2423A; --bad-soft:#F9E0DE;
+  --star:#E0A100;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1628; --surface:#12233B; --ink:#E6EEF7; --muted:#9AAEC6; --line:#23385A;
+    --sky:#7CC4EA; --sky-soft:#173452;
+    --good:#5CCB94; --good-soft:#143628; --mid:#E6B45C; --mid-soft:#3A2C12; --bad:#EE8A83; --bad-soft:#3D1D1B; --star:#F2C14E;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1628; --surface:#12233B; --ink:#E6EEF7; --muted:#9AAEC6; --line:#23385A;
+  --sky:#7CC4EA; --sky-soft:#173452;
+  --good:#5CCB94; --good-soft:#143628; --mid:#E6B45C; --mid-soft:#3A2C12; --bad:#EE8A83; --bad-soft:#3D1D1B; --star:#F2C14E;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding:28px 18px 64px}
+header h1{font-size:clamp(2.2rem,8vw,3.2rem);font-weight:800;letter-spacing:-0.035em;line-height:1;margin:0}
+header p{color:var(--muted);margin:10px 0 0;max-width:48ch}
+.status-line{font-size:.85rem;color:var(--muted);margin-top:14px;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.dot.live{background:var(--good);box-shadow:0 0 0 4px var(--good-soft)}
+button{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+
+.nudge{margin-top:22px;background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.nudge span{flex:1 1 220px;font-weight:600}
+.nudge select{font:inherit;padding:9px 10px;border-radius:10px;border:0;background:var(--bg);color:var(--ink);max-width:100%}
+.nudge button{font-weight:700;padding:9px 14px;border-radius:10px;border:0;background:var(--sky);color:#06203A;cursor:pointer}
+.nudge .x{background:transparent;color:var(--bg);opacity:.7;padding:9px 6px}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 18px}
+.chip{font-size:.92rem;font-weight:600;border:1.5px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:flex;flex-direction:column;gap:10px}
+.space{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;text-align:left;width:100%;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:start}
+.space.dim{opacity:.5}
+.space h2{font-size:1.12rem;margin:0;font-weight:700;letter-spacing:-0.01em}
+.sub{color:var(--muted);font-size:.88rem;display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
+.open{color:var(--good);font-weight:600}.closed{color:var(--bad);font-weight:600}
+.stars{color:var(--star);font-weight:700}
+.fresh{font-size:.8rem;color:var(--muted);text-align:right;white-space:nowrap}
+.fresh strong{font-weight:600}
+.fresh .l{color:var(--good)} .fresh .e{color:var(--sky)}
+.meters{grid-column:1 / -1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.meter{border-radius:10px;padding:8px 10px;background:var(--bg)}
+.meter .k{font-size:.75rem;color:var(--muted)}
+.meter .v{font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:6px}
+.bars{display:inline-flex;gap:2px;align-items:flex-end;height:12px;flex:none}
+.bars i{width:3px;border-radius:1px;background:var(--line)}
+.bars i:nth-child(1){height:5px}.bars i:nth-child(2){height:8px}.bars i:nth-child(3){height:12px}
+.g .v{color:var(--good)} .g .bars i.on{background:var(--good)}
+.m .v{color:var(--mid)}  .m .bars i.on{background:var(--mid)}
+.b .v{color:var(--bad)}  .b .bars i.on{background:var(--bad)}
+.typical .v{opacity:.72}
+@media (max-width:520px){.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.empty{padding:22px;text-align:center;color:var(--muted);background:var(--surface);border-radius:14px;border:1px dashed var(--line)}
+
+.scrim{position:fixed;inset:0;background:rgba(5,15,30,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.scrim.open{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:580px;border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;animation:up .22s ease-out}
+@media (min-width:640px){.scrim{align-items:center}.sheet{border-radius:20px}}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.sheet h3{margin:0;font-size:1.5rem;letter-spacing:-0.02em;line-height:1.15}
+.closeX{border:0;background:var(--bg);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1.1rem;flex:none}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin:16px 0 18px}
+.tab{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--ink)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.fact{background:var(--bg);border-radius:10px;padding:10px 12px}
+.fact .k{font-size:.78rem;color:var(--muted)} .fact .v{font-weight:700}
+.section-t{font-weight:700;margin:18px 0 8px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:90px;padding:0 2px;overflow-x:auto}
+.col{flex:1 0 16px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.col .bar{width:100%;border-radius:4px 4px 0 0;background:var(--sky-soft)}
+.col.now .bar{background:var(--sky)}
+.col .h{font-size:.66rem;color:var(--muted)}
+.hint{font-size:.85rem;color:var(--muted)}
+.note{font-size:.9rem;color:var(--muted);background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:16px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:700;margin-bottom:8px;font-size:.98rem}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opt{font-size:.9rem;font-weight:600;padding:11px 6px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer}
+.opt[aria-pressed="true"]{border-color:var(--sky);background:var(--sky-soft)}
+.starpick{display:flex;gap:4px;margin-bottom:12px}
+.starpick button{border:0;background:none;font-size:2rem;line-height:1;cursor:pointer;color:var(--line);padding:2px}
+.starpick button.on{color:var(--star)}
+textarea{width:100%;font:inherit;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:90px;resize:vertical}
+.count{font-size:.8rem;color:var(--muted);text-align:right;margin-top:4px}
+.primary{width:100%;font-weight:700;font-size:1rem;padding:14px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;margin-top:6px}
+.primary:disabled{opacity:.4;cursor:not-allowed}
+.msg{font-size:.9rem;margin-top:10px;min-height:1.2em}
+.msg.err{color:var(--bad)} .msg.ok{color:var(--good)}
+.review{border-top:1px solid var(--line);padding:12px 0}
+.review .top{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+.review p{margin:4px 0 0;overflow-wrap:anywhere}
+footer{margin-top:30px;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>StudyScout</h1>
+    <p>Find the right place to study at USD, fast. See noise, crowds, outlets, wifi, hours, and food, all reported by students.</p>
+    <div class="status-line"><span class="dot" id="liveDot"></span><span id="liveText">Connecting to live check-ins…</span></div>
+  </header>
+
+  <div class="nudge" id="nudge">
+    <span>Studying somewhere right now? Rate it in 10 seconds.</span>
+    <select id="nudgeSel" aria-label="Where are you studying?"></select>
+    <button id="nudgeGo">Rate it</button>
+    <button class="x" id="nudgeX" aria-label="Dismiss">Not now</button>
+  </div>
+
+  <div class="filters" role="group" aria-label="Filter study spaces">
+    <button class="chip" data-f="open" aria-pressed="false">Open now</button>
+    <button class="chip" data-f="quiet" aria-pressed="false">Quiet</button>
+    <button class="chip" data-f="seats" aria-pressed="false">Open seats</button>
+    <button class="chip" data-f="outlets" aria-pressed="false">Outlets</button>
+    <button class="chip" data-f="wifi" aria-pressed="false">Fast wifi</button>
+    <button class="chip" data-f="food" aria-pressed="false">Food &amp; drink</button>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <footer>Live means check-ins from the last 3 hours. Estimated means we're guessing from past check-ins at this time of day. Typical means starter info that hasn't been confirmed by students yet. Hours shown are placeholders until the team verifies them.</footer>
+</div>
+
+<div class="scrim" id="scrim" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <div><h3 id="sheetTitle"></h3><div class="sub" id="sheetSub"></div></div>
+      <button class="closeX" id="closeBtn" aria-label="Close">✕</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-t="about">About</button>
+      <button class="tab" role="tab" data-t="checkin">Check in</button>
+      <button class="tab" role="tab" data-t="reviews">Reviews</button>
+    </div>
+    <div id="pane"></div>
+  </div>
+</div>
+
+<script>
+// ============ The study spaces. Edit this list to add or fix places. ============
+// Ratings: 1 = best, 3 = worst.  noise 1 = quiet · busy 1 = lots of seats · outlets 1 = easy · wifi 1 = fast
+// hours: [open, close] in 24-hour time (22.5 = 10:30pm, 26 = 2am next day). null = closed. PLACEHOLDERS — verify!
+const SPACES = [
+  {id:"copley-1",  name:"Copley Library, main floor", where:"Group tables and computers", food:"Drinks with lids only",
+   hours:{wk:[7.5,26], fri:[7.5,20], sat:[10,20], sun:[10,26]}, typical:{noise:2,busy:2,outlets:2,wifi:1}},
+  {id:"copley-up", name:"Copley Library, upper floors", where:"Quiet study areas", food:"Drinks with lids only",
+   hours:{wk:[7.5,26], fri:[7.5,20], sat:[10,20], sun:[10,26]}, typical:{noise:1,busy:2,outlets:2,wifi:1}},
+  {id:"lrc",       name:"Pardee Legal Research Center", where:"Law library", food:"Drinks with lids only",
+   hours:{wk:[7,23], fri:[7,21], sat:[9,21], sun:[9,23]}, typical:{noise:1,busy:1,outlets:2,wifi:1}},
+  {id:"aromas",    name:"Aromas", where:"Café in Maher Hall", food:"Coffee, drinks, and snacks for sale",
+   hours:{wk:[7,23], fri:[7,17], sat:null, sun:[12,23]}, typical:{noise:2,busy:2,outlets:3,wifi:2}},
+  {id:"slp",       name:"Student Life Pavilion", where:"Lounges and dining", food:"Dining halls and markets",
+   hours:{wk:[7,24], fri:[7,22], sat:[9,22], sun:[9,24]}, typical:{noise:3,busy:3,outlets:2,wifi:2}},
+  {id:"uc",        name:"Hahn University Center", where:"Lounges near dining", food:"Food and drinks for sale",
+   hours:{wk:[7,23], fri:[7,21], sat:[9,21], sun:[9,23]}, typical:{noise:3,busy:2,outlets:2,wifi:2}},
+  {id:"shiley",    name:"Shiley Center for Science and Technology", where:"Hallway tables and nooks", food:"Bring your own",
+   hours:{wk:[7,22], fri:[7,20], sat:[8,18], sun:[8,22]}, typical:{noise:2,busy:1,outlets:2,wifi:1}},
+  {id:"mrh",       name:"Mother Rosalie Hill Hall", where:"Lobby seating", food:"Bring your own",
+   hours:{wk:[7,22], fri:[7,20], sat:[8,18], sun:[8,22]}, typical:{noise:1,busy:1,outlets:2,wifi:1}},
+  {id:"knauss",    name:"Knauss Center for Business Education", where:"Study rooms and atrium", food:"Bring your own",
+   hours:{wk:[7,22], fri:[7,20], sat:[8,18], sun:[8,22]}, typical:{noise:2,busy:2,outlets:1,wifi:1}},
+];
+const hasFood = s => /sale|dining|coffee/i.test(s.food);
+
+const FIELDS = [
+  {key:"noise",   label:"Noise",   q:"How loud is it?",         opts:["Quiet","Some chatter","Loud"]},
+  {key:"busy",    label:"Crowd",   q:"How busy is it?",         opts:["Lots open","Filling up","Packed"]},
+  {key:"outlets", label:"Outlets", q:"Can you find an outlet?", opts:["Easy","A few","None free"]},
+  {key:"wifi",    label:"Wifi",    q:"How's the wifi?",         opts:["Fast","Okay","Slow"]},
+];
+const LIVE_MS = 3*3600e3, HISTORY_MS = 21*24*3600e3;
+
+let checkins = [], reviews = [], db = null;
+let filters = new Set(), current = null, tab = "about", draft = {}, stars = 0;
+
+// ---------- helpers ----------
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ago(ts){ const m = Math.round((Date.now()-ts)/60000);
+  if(m<1) return "just now"; if(m<60) return m+" min ago"; if(m<1440) return Math.round(m/60)+" hr ago"; return Math.round(m/1440)+" days ago"; }
+function fmtH(h){ h = h % 24; const hr = Math.floor(h), mn = Math.round((h-hr)*60);
+  const ap = hr<12?"am":"pm", h12 = hr%12===0?12:hr%12; return h12 + (mn?":"+String(mn).padStart(2,"0"):"") + ap; }
+function dayHours(s, d){ return d===0?s.hours.sun : d===6?s.hours.sat : d===5?s.hours.fri : s.hours.wk; }
+function openState(s){
+  const now = new Date(), h = now.getHours()+now.getMinutes()/60, d = now.getDay();
+  const today = dayHours(s,d), yest = dayHours(s,(d+6)%7);
+  if(yest && yest[1] > 24 && h < yest[1]-24) return {open:true, text:"Open until "+fmtH(yest[1])};
+  if(today && h >= today[0] && h < today[1]) return {open:true, text:"Open until "+fmtH(today[1])};
+  if(today && h < today[0]) return {open:false, text:"Opens "+fmtH(today[0])};
+  return {open:false, text:"Closed now"};
+}
+function hoursLine(s, d){ const x = dayHours(s,d); return x ? fmtH(x[0])+" to "+fmtH(x[1]) : "Closed"; }
+
+// ---------- crowd estimates ----------
+function avgWeighted(list, key){ let s=0,w=0; list.forEach((r,i)=>{const wt=1/(i+1); s+=r[key]*wt; w+=wt;}); return Math.min(3,Math.max(1,Math.round(s/w))); }
+function hourProfile(spaceId, key="busy"){
+  // average rating per hour of day, from all past check-ins
+  const buckets = Array.from({length:24},()=>({sum:0,n:0}));
+  checkins.filter(r=>r.spaceId===spaceId).forEach(r=>{ const h=new Date(r.ts).getHours(); buckets[h].sum+=r[key]; buckets[h].n++; });
+  return buckets.map(b=>b.n? {avg:b.sum/b.n, n:b.n} : null);
+}
+function summarize(s){
+  const now = Date.now();
+  const recent = checkins.filter(r=>r.spaceId===s.id && now-r.ts<LIVE_MS).sort((a,b)=>b.ts-a.ts).slice(0,8);
+  if(recent.length){ const vals={}; FIELDS.forEach(f=>vals[f.key]=avgWeighted(recent,f.key));
+    return {mode:"live", vals, count:recent.length, last:recent[0].ts}; }
+  // no live data: estimate from past check-ins around this hour (±1 hr)
+  const h = new Date().getHours();
+  const past = checkins.filter(r=>r.spaceId===s.id && Math.abs(new Date(r.ts).getHours()-h)<=1);
+  if(past.length >= 2){ const vals={}; FIELDS.forEach(f=>vals[f.key]=Math.min(3,Math.max(1,Math.round(past.reduce((a,r)=>a+r[f.key],0)/past.length))));
+    return {mode:"est", vals, count:past.length}; }
+  return {mode:"typical", vals:s.typical, count:0};
+}
+function ratingOf(s){ const rs = reviews.filter(r=>r.spaceId===s.id); if(!rs.length) return null;
+  return {avg: rs.reduce((a,r)=>a+r.stars,0)/rs.length, n: rs.length}; }
+
+// ---------- list ----------
+function matches(s, sum){
+  const v = sum.vals;
+  if(filters.has("open") && !openState(s).open) return false;
+  if(filters.has("quiet") && v.noise>1) return false;
+  if(filters.has("seats") && v.busy>1) return false;
+  if(filters.has("outlets") && v.outlets>1) return false;
+  if(filters.has("wifi") && v.wifi>1) return false;
+  if(filters.has("food") && !hasFood(s)) return false;
+  return true;
+}
+function meterHTML(f, v, faded){
+  const cls = v===1?"g":v===2?"m":"b", on = 4-v;
+  return `<div class="meter ${cls} ${faded?'typical':''}"><div class="k">${f.label}</div><div class="v"><span class="bars" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=on?'on':''}"></i>`).join("")}</span>${f.opts[v-1]}</div></div>`;
+}
+function freshHTML(sum){
+  if(sum.mode==="live") return `<strong class="l">Live</strong><br>${ago(sum.last)}, ${sum.count} check-in${sum.count>1?"s":""}`;
+  if(sum.mode==="est") return `<strong class="e">Estimated</strong><br>from past check-ins`;
+  return `Typical<br>No check-ins yet`;
+}
+function render(){
+  const rows = SPACES.map(s=>{ const sum=summarize(s); return {s,sum,ok:matches(s,sum),os:openState(s),rt:ratingOf(s)}; });
+  const score = r => Object.values(r.sum.vals).reduce((a,b)=>a+b,0) - (r.os.open?0:5)*-1;
+  rows.sort((a,b)=>(b.ok-a.ok) || (b.os.open-a.os.open) || ((a.sum.mode==="live"?0:1)-(b.sum.mode==="live"?0:1)) ||
+    (Object.values(a.sum.vals).reduce((x,y)=>x+y,0)-Object.values(b.sum.vals).reduce((x,y)=>x+y,0)));
+  const list = document.getElementById("list");
+  list.innerHTML = (filters.size && !rows.some(r=>r.ok) ? `<div class="empty">No spots match all of those right now. Try turning off a filter.</div>` : "") +
+    rows.map(({s,sum,ok,os,rt})=>`
+    <button class="space ${ok?'':'dim'}" data-id="${s.id}" aria-label="${esc(s.name)}. Tap for details.">
+      <div><h2>${esc(s.name)}</h2>
+        <div class="sub"><span class="${os.open?'open':'closed'}">${os.text}</span><span>${esc(s.where)}</span>
+        ${hasFood(s)?`<span>Food &amp; drink</span>`:""}${rt?`<span class="stars">★ ${rt.avg.toFixed(1)} <span style="color:var(--muted);font-weight:400">(${rt.n})</span></span>`:""}</div></div>
+      <div class="fresh">${freshHTML(sum)}</div>
+      <div class="meters">${FIELDS.map(f=>meterHTML(f,sum.vals[f.key],sum.mode==="typical")).join("")}</div>
+    </button>`).join("");
+  list.querySelectorAll(".space").forEach(el=>el.addEventListener("click",()=>openSheet(el.dataset.id,"about")));
+  if(current && document.getElementById("scrim").classList.contains("open") && tab!=="checkin") renderPane(true);
+}
+
+// ---------- detail sheet ----------
+function openSheet(id, t){
+  current = SPACES.find(s=>s.id===id); draft={}; stars=0;
+  document.getElementById("sheetTitle").textContent = current.name;
+  const os = openState(current);
+  document.getElementById("sheetSub").innerHTML = `<span class="${os.open?'open':'closed'}">${os.text}</span><span>${esc(current.where)}</span>`;
+  setTab(t);
+  const sc=document.getElementById("scrim"); sc.classList.add("open"); sc.setAttribute("aria-hidden","false");
+  document.querySelector(`.tab[data-t="${t}"]`).focus();
+}
+function closeSheet(){ const sc=document.getElementById("scrim"); sc.classList.remove("open"); sc.setAttribute("aria-hidden","true"); current=null; }
+function setTab(t){ tab=t; document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b.dataset.t===t)); renderPane(); }
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.t)));
+
+function renderPane(keepForm){
+  const pane = document.getElementById("pane"), s = current;
+  if(tab==="about"){
+    const sum = summarize(s), prof = hourProfile(s.id), nowH = new Date().getHours();
+    const hrs = []; for(let h=7; h<=23; h++) hrs.push(h);
+    const hasProf = prof.some(Boolean);
+    const d = new Date().getDay();
+    pane.innerHTML = `
+      <div class="facts">
+        <div class="fact"><div class="k">Today's hours</div><div class="v">${hoursLine(s,d)}</div></div>
+        <div class="fact"><div class="k">Food and drink</div><div class="v">${esc(s.food)}</div></div>
+      </div>
+      <div class="section-t">Right now <span class="hint">(${sum.mode==="live"?"live from students":sum.mode==="est"?"estimated from past check-ins":"typical, not yet confirmed"})</span></div>
+      <div class="meters" style="margin-top:0">${FIELDS.map(f=>meterHTML(f,sum.vals[f.key],sum.mode==="typical")).join("")}</div>
+      <div class="section-t">Usually busy</div>
+      ${hasProf ? `<div class="chart" role="img" aria-label="How busy it usually is by hour">${hrs.map(h=>{
+          const p=prof[h], ht = p? 12 + (p.avg-1)/2*70 : 4;
+          return `<div class="col ${h===nowH?'now':''}"><div class="bar" style="height:${ht}px" title="${p?p.n+' check-ins':'no data'}"></div><div class="h">${h%12===0?12:h%12}${h<12?'a':'p'}</div></div>`;}).join("")}</div>
+          <div class="hint" style="margin-top:6px">Taller bars mean more crowded, based on past check-ins. The dark bar is now.</div>`
+        : `<div class="note">Not enough check-ins yet to show busy times. The more people check in, the smarter this gets.</div>`}
+      <button class="primary" style="margin-top:18px" id="goCheck">Check in here</button>`;
+    document.getElementById("goCheck").onclick = ()=>setTab("checkin");
+  }
+  if(tab==="checkin"){
+    const sum = summarize(s);
+    pane.innerHTML = `<div class="note">${sum.mode==="live"?`Last check-in ${ago(sum.last)}. Here now? Help others by sharing what it's like.`:`No one has checked in here in the last 3 hours. Be the first.`}</div>
+      ${FIELDS.map(f=>`<fieldset><legend>${f.q}</legend><div class="opts">${f.opts.map((o,i)=>`<button class="opt" data-k="${f.key}" data-v="${i+1}" aria-pressed="${draft[f.key]===i+1}">${o}</button>`).join("")}</div></fieldset>`).join("")}
+      <button class="primary" id="sendCheck" ${Object.keys(draft).length<FIELDS.length?"disabled":""}>Share check-in</button>
+      <div class="msg" id="msg" role="status"></div>`;
+    pane.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+      draft[b.dataset.k]=+b.dataset.v;
+      pane.querySelectorAll(`.opt[data-k="${b.dataset.k}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b));
+      document.getElementById("sendCheck").disabled = Object.keys(draft).length<FIELDS.length;
+    }));
+    document.getElementById("sendCheck").onclick = sendCheckin;
+  }
+  if(tab==="reviews"){
+    const ta = document.getElementById("revText"); const keptText = keepForm && ta ? ta.value : "";
+    const rs = reviews.filter(r=>r.spaceId===s.id).sort((a,b)=>b.ts-a.ts), rt = ratingOf(s);
+    pane.innerHTML = `
+      <div class="section-t" style="margin-top:0">Write a review</div>
+      <div class="starpick" role="group" aria-label="Star rating">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${n<=stars?'on':''}" aria-label="${n} star${n>1?'s':''}">★</button>`).join("")}</div>
+      <textarea id="revText" maxlength="280" placeholder="Best seats, when it's quiet, anything a new student should know"></textarea>
+      <div class="count" id="revCount">0/280</div>
+      <button class="primary" id="sendRev" disabled>Post review</button>
+      <div class="msg" id="msg" role="status"></div>
+      <div class="section-t">${rt?`★ ${rt.avg.toFixed(1)} from ${rt.n} review${rt.n>1?"s":""}`:"No reviews yet"}</div>
+      ${rs.map(r=>`<div class="review"><div class="top"><span class="stars">${"★".repeat(r.stars)}<span style="color:var(--line)">${"★".repeat(5-r.stars)}</span></span><span>${ago(r.ts)}</span></div>${r.text?`<p>${esc(r.text)}</p>`:""}</div>`).join("")}`;
+    const t = document.getElementById("revText"), btn = document.getElementById("sendRev");
+    t.value = keptText;
+    const upd = ()=>{ document.getElementById("revCount").textContent = t.value.length+"/280"; btn.disabled = !stars; };
+    t.addEventListener("input", upd); upd();
+    pane.querySelectorAll(".starpick button").forEach(b=>b.addEventListener("click",()=>{
+      stars=+b.dataset.n; pane.querySelectorAll(".starpick button").forEach(x=>x.classList.toggle("on",+x.dataset.n<=stars)); upd(); }));
+    btn.onclick = sendReview;
+  }
+}
+function setMsg(t,k){ const m=document.getElementById("msg"); if(m){ m.textContent=t; m.className="msg "+(k||""); } }
+function explain(e){
+  if(e && e.code==="quota_exceeded") return "Storage is full. Ask the app owner to clear old check-ins.";
+  if(e && e.code==="invalid_argument") return "You can view this page but not post. Ask the owner for Contributor access.";
+  return "That didn't send. Check your connection and try again.";
+}
+async function sendCheckin(){
+  const rec = {spaceId:current.id, ...draft, ts:Date.now()}, btn=document.getElementById("sendCheck"); btn.disabled=true;
+  if(!db){ checkins.push(rec); render(); setMsg("Saved on this device only (live sharing is off here).","ok"); setTimeout(()=>setTab("about"),900); return; }
+  try{ await db.collection("checkins").add(rec); draft={}; setMsg("Check-in shared. Thanks!","ok"); setTimeout(()=>{ if(current) setTab("about"); },800); }
+  catch(e){ btn.disabled=false; setMsg(explain(e),"err"); }
+}
+async function sendReview(){
+  const text = document.getElementById("revText").value.trim().slice(0,280), btn=document.getElementById("sendRev"); btn.disabled=true;
+  const rec = {spaceId:current.id, stars, text, ts:Date.now()};
+  if(!db){ reviews.push(rec); stars=0; renderPane(); setMsg("Saved on this device only (live sharing is off here).","ok"); render(); return; }
+  try{ await db.collection("reviews").add(rec); stars=0; renderPane(); setMsg("Review posted. Thanks!","ok"); }
+  catch(e){ btn.disabled=false; setMsg(explain(e),"err"); }
+}
+document.getElementById("closeBtn").onclick = closeSheet;
+document.getElementById("scrim").addEventListener("click",e=>{ if(e.target.id==="scrim") closeSheet(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
+
+// ---------- "where are you studying?" prompt ----------
+const sel = document.getElementById("nudgeSel");
+sel.innerHTML = `<option value="">Pick a spot</option>` + SPACES.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
+document.getElementById("nudgeGo").onclick = ()=>{ if(sel.value) openSheet(sel.value,"checkin"); else sel.focus(); };
+document.getElementById("nudgeX").onclick = ()=>{ document.getElementById("nudge").style.display="none"; try{ sessionStorage.setItem("nudgeHidden","1"); }catch(e){} };
+try{ if(sessionStorage.getItem("nudgeHidden")) document.getElementById("nudge").style.display="none"; }catch(e){}
+
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+  const f=c.dataset.f; filters.has(f)?filters.delete(f):filters.add(f); c.setAttribute("aria-pressed",filters.has(f)); render(); }));
+
+// ---------- live data ----------
+render();
+setInterval(()=>{ if(!current || tab==="about") render(); }, 60000);
+(async ()=>{
+  const dot=document.getElementById("liveDot"), txt=document.getElementById("liveText");
+  try{ db = window.claude && await window.claude.use("db"); }catch(e){ db=null; }
+  if(!db){ txt.textContent="Live sharing is off in this view. Check-ins and reviews stay on this device."; return; }
+  const fail = ()=>{ dot.classList.remove("live"); txt.textContent="Live updates stopped. Reload the page to reconnect."; };
+  const status = ()=>{ const n = checkins.filter(r=>Date.now()-r.ts<LIVE_MS).length;
+    dot.classList.add("live"); txt.textContent = n ? `Live: ${n} check-in${n>1?"s":""} in the last 3 hours` : "Live: no check-ins in the last 3 hours yet"; };
+  db.collection("checkins").where("ts",">=",Date.now()-HISTORY_MS).onSnapshot(snap=>{
+    checkins = snap.docs.map(d=>d.data()).filter(r=>r && typeof r.ts==="number" && r.spaceId);
+    status(); render();
+  }, fail);
+  db.collection("reviews").orderBy("ts","desc").limit(500).onSnapshot(snap=>{
+    reviews = snap.docs.map(d=>d.data()).filter(r=>r && r.spaceId && r.stars>=1 && r.stars<=5);
+    render();
+  }, fail);
+})();
+</script>
+</body>
+</html>
