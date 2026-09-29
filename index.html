@@ -2,11 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="description" content="Find the right study spot at USD: noise, crowds, outlets, wifi, hours, and food.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>StudyScout USD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Supabase: the library that talks to your database -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
 :root{
   --bg:#EEF3F8; --surface:#FFFFFF; --ink:#0B2545; --muted:#5A6B82; --line:#D5DEE9;
@@ -161,6 +164,12 @@ footer{margin-top:30px;font-size:.85rem;color:var(--muted)}
 </div>
 
 <script>
+// ============ Database connection ============
+// These are safe to be public. The security rules in Supabase protect your data.
+// NEVER put the service_role / secret key here.
+const SUPABASE_URL = "https://womfajrceezawftpopwg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_-SaxnA6GCjUue7YX5GZlbw_lV_qdRVa";
+
 // ============ The study spaces. Edit this list to add or fix places. ============
 // Ratings: 1 = best, 3 = worst.  noise 1 = quiet · busy 1 = lots of seats · outlets 1 = easy · wifi 1 = fast
 // hours: [open, close] in 24-hour time (22.5 = 10:30pm, 26 = 2am next day). null = closed. PLACEHOLDERS — verify!
@@ -194,7 +203,7 @@ const FIELDS = [
 ];
 const LIVE_MS = 3*3600e3, HISTORY_MS = 21*24*3600e3;
 
-let checkins = [], reviews = [], db = null;
+let checkins = [], reviews = [];
 let filters = new Set(), current = null, tab = "about", draft = {}, stars = 0;
 
 // ---------- helpers ----------
@@ -348,23 +357,26 @@ function renderPane(keepForm){
   }
 }
 function setMsg(t,k){ const m=document.getElementById("msg"); if(m){ m.textContent=t; m.className="msg "+(k||""); } }
-function explain(e){
-  if(e && e.code==="quota_exceeded") return "Storage is full. Ask the app owner to clear old check-ins.";
-  if(e && e.code==="invalid_argument") return "You can view this page but not post. Ask the owner for Contributor access.";
-  return "That didn't send. Check your connection and try again.";
-}
+// Turn a database row into the shape the app uses
+const toCheckin = r => ({id:r.id, spaceId:r.space_id, noise:r.noise, busy:r.busy, outlets:r.outlets, wifi:r.wifi, ts:Date.parse(r.created_at)});
+const toReview  = r => ({id:r.id, spaceId:r.space_id, stars:r.stars, text:r.body||"", ts:Date.parse(r.created_at)});
+function addUnique(list, item){ if(!list.some(x=>x.id===item.id)) list.push(item); }
+
 async function sendCheckin(){
-  const rec = {spaceId:current.id, ...draft, ts:Date.now()}, btn=document.getElementById("sendCheck"); btn.disabled=true;
-  if(!db){ checkins.push(rec); render(); setMsg("Saved on this device only (live sharing is off here).","ok"); setTimeout(()=>setTab("about"),900); return; }
-  try{ await db.collection("checkins").add(rec); draft={}; setMsg("Check-in shared. Thanks!","ok"); setTimeout(()=>{ if(current) setTab("about"); },800); }
-  catch(e){ btn.disabled=false; setMsg(explain(e),"err"); }
+  const btn=document.getElementById("sendCheck"); btn.disabled=true;
+  const {data, error} = await db.from("checkins")
+    .insert({space_id:current.id, noise:draft.noise, busy:draft.busy, outlets:draft.outlets, wifi:draft.wifi})
+    .select().single();
+  if(error){ console.error(error); btn.disabled=false; setMsg("That didn't send. Check your connection and try again.","err"); return; }
+  addUnique(checkins, toCheckin(data)); draft={}; updateStatus(); render();
+  setMsg("Check-in shared. Thanks!","ok"); setTimeout(()=>{ if(current) setTab("about"); },800);
 }
 async function sendReview(){
-  const text = document.getElementById("revText").value.trim().slice(0,280), btn=document.getElementById("sendRev"); btn.disabled=true;
-  const rec = {spaceId:current.id, stars, text, ts:Date.now()};
-  if(!db){ reviews.push(rec); stars=0; renderPane(); setMsg("Saved on this device only (live sharing is off here).","ok"); render(); return; }
-  try{ await db.collection("reviews").add(rec); stars=0; renderPane(); setMsg("Review posted. Thanks!","ok"); }
-  catch(e){ btn.disabled=false; setMsg(explain(e),"err"); }
+  const btn=document.getElementById("sendRev"); btn.disabled=true;
+  const text=document.getElementById("revText").value.trim().slice(0,280);
+  const {data, error} = await db.from("reviews").insert({space_id:current.id, stars, body:text||null}).select().single();
+  if(error){ console.error(error); btn.disabled=false; setMsg("That didn't send. Check your connection and try again.","err"); return; }
+  addUnique(reviews, toReview(data)); stars=0; renderPane(); render(); setMsg("Review posted. Thanks!","ok");
 }
 document.getElementById("closeBtn").onclick = closeSheet;
 document.getElementById("scrim").addEventListener("click",e=>{ if(e.target.id==="scrim") closeSheet(); });
@@ -381,24 +393,37 @@ document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
   const f=c.dataset.f; filters.has(f)?filters.delete(f):filters.add(f); c.setAttribute("aria-pressed",filters.has(f)); render(); }));
 
 // ---------- live data ----------
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const dot=document.getElementById("liveDot"), txt=document.getElementById("liveText");
+function updateStatus(){
+  const n = checkins.filter(r=>Date.now()-r.ts<LIVE_MS).length;
+  dot.classList.add("live");
+  txt.textContent = n ? `Live: ${n} check-in${n>1?"s":""} in the last 3 hours` : "Live: no check-ins in the last 3 hours yet";
+}
+async function loadAll(){
+  const since = new Date(Date.now()-HISTORY_MS).toISOString();
+  const [c, r] = await Promise.all([
+    db.from("checkins").select("*").gte("created_at", since).order("created_at",{ascending:false}).limit(5000),
+    db.from("reviews").select("*").order("created_at",{ascending:false}).limit(500),
+  ]);
+  if(c.error || r.error){ console.error(c.error||r.error); dot.classList.remove("live"); txt.textContent="Couldn't reach the database. Check your connection and reload."; return; }
+  checkins = c.data.map(toCheckin); reviews = r.data.map(toReview);
+  updateStatus(); render();
+}
+
 render();
+loadAll();
+
+// Instant updates when anyone posts
+db.channel("live")
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"checkins"}, p=>{ addUnique(checkins,toCheckin(p.new)); updateStatus(); render(); })
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"reviews"},  p=>{ addUnique(reviews,toReview(p.new)); render(); })
+  .subscribe();
+
+// Backup: refresh every 2 minutes and when you come back to the tab
+setInterval(()=>{ if(!current || tab==="about") loadAll(); }, 120000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) loadAll(); });
 setInterval(()=>{ if(!current || tab==="about") render(); }, 60000);
-(async ()=>{
-  const dot=document.getElementById("liveDot"), txt=document.getElementById("liveText");
-  try{ db = window.claude && await window.claude.use("db"); }catch(e){ db=null; }
-  if(!db){ txt.textContent="Live sharing is off in this view. Check-ins and reviews stay on this device."; return; }
-  const fail = ()=>{ dot.classList.remove("live"); txt.textContent="Live updates stopped. Reload the page to reconnect."; };
-  const status = ()=>{ const n = checkins.filter(r=>Date.now()-r.ts<LIVE_MS).length;
-    dot.classList.add("live"); txt.textContent = n ? `Live: ${n} check-in${n>1?"s":""} in the last 3 hours` : "Live: no check-ins in the last 3 hours yet"; };
-  db.collection("checkins").where("ts",">=",Date.now()-HISTORY_MS).onSnapshot(snap=>{
-    checkins = snap.docs.map(d=>d.data()).filter(r=>r && typeof r.ts==="number" && r.spaceId);
-    status(); render();
-  }, fail);
-  db.collection("reviews").orderBy("ts","desc").limit(500).onSnapshot(snap=>{
-    reviews = snap.docs.map(d=>d.data()).filter(r=>r && r.spaceId && r.stars>=1 && r.stars<=5);
-    render();
-  }, fail);
-})();
 </script>
 </body>
 </html>
