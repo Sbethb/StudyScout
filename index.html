@@ -476,7 +476,7 @@ function renderPane(keepForm){
     document.getElementById("goCheck").onclick = ()=>setTab("checkin");
   }
   if(tab==="checkin"){
-    if(!user){ pane.innerHTML = gateHTML("share check-ins"); document.getElementById("gateBtn").onclick=()=>openAuth(); return; }
+    if(REQUIRE_SIGNIN && !user){ pane.innerHTML = gateHTML("share check-ins"); document.getElementById("gateBtn").onclick=()=>openAuth(); return; }
     const sum = summarize(s);
     pane.innerHTML = `<div class="note">${sum.mode==="live"?`Last check-in ${ago(sum.last)}. Here now? Help others by sharing what it's like.`:`No one has checked in here in the last 3 hours. Be the first.`}</div>
       ${FIELDS.map(f=>`<fieldset><legend>${f.q}</legend><div class="opts">${f.opts.map((o,i)=>`<button class="opt" data-k="${f.key}" data-v="${i+1}" aria-pressed="${draft[f.key]===i+1}">${o}</button>`).join("")}</div></fieldset>`).join("")}
@@ -494,7 +494,7 @@ function renderPane(keepForm){
     const rs = reviews.filter(r=>r.spaceId===s.id && !hiddenReviews.has(r.id)).sort((a,b)=>b.ts-a.ts), rt = ratingOf(s);
     const listHTML = `<div class="section-t">${rt?`★ ${rt.avg.toFixed(1)} from ${rt.n} review${rt.n>1?"s":""}`:"No reviews yet"}</div>
       ${rs.map(r=>`<div class="review"><div class="top"><span class="stars">${"★".repeat(r.stars)}<span style="color:var(--line)">${"★".repeat(5-r.stars)}</span></span><span>${ago(r.ts)}</span></div>${r.text?`<p>${esc(r.text)}</p>`:""}<button class="report" data-id="${r.id}">Report</button></div>`).join("")}`;
-    if(!user){
+    if(REQUIRE_SIGNIN && !user){
       pane.innerHTML = gateHTML("write reviews") + `<div class="msg" id="msg" role="status"></div>` + listHTML;
       document.getElementById("gateBtn").onclick=()=>openAuth();
     } else {
@@ -539,7 +539,7 @@ async function sendCheckin(){
   closeSheet(); celebrate("Thanks, scout!", "Your check-in helps other students find a spot.");
 }
 async function reportReview(id){
-  if(!user){ openAuth("Sign in with your USD email to report reviews."); return; }
+  if(REQUIRE_SIGNIN && !user){ openAuth("Sign in with your USD email to report reviews."); return; }
   if(!confirm("Report this review as inappropriate? It will be hidden for you and sent to the StudyScout team.")) return;
   hiddenReviews.add(id); saveSet("hiddenReviews", hiddenReviews); renderPane(true);
   const {error} = await db.from("review_reports").insert({review_id:id});
@@ -579,6 +579,9 @@ const CHECKIN_COLS = "id,space_id,noise,busy,outlets,wifi,created_at";
 const REVIEW_COLS  = "id,space_id,stars,body,created_at";
 
 // ---------- USD email sign-in ----------
+// ON/OFF SWITCH: set to true to require a @sandiego.edu sign-in before posting.
+// (If you turn it back on, also re-run the "USD students can..." SQL in Supabase.)
+const REQUIRE_SIGNIN = false;
 // Students type their @sandiego.edu email, get a link, and tap it. No passwords.
 // Browsing works for everyone; posting needs sign-in (enforced by Supabase security rules too).
 let user = null;
@@ -636,6 +639,7 @@ function renderAuth(reason){
   send.onclick=go; input.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
 }
 document.getElementById("acctBtn").onclick=()=>openAuth();
+if(!REQUIRE_SIGNIN) document.getElementById("acctBtn").style.display="none";
 document.getElementById("authClose").onclick=closeAuth;
 document.getElementById("authScrim").addEventListener("click",e=>{ if(e.target.id==="authScrim") closeAuth(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeAuth(); });
