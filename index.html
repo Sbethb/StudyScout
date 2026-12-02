@@ -86,7 +86,7 @@ header h1 span{color:var(--sky)}
 .space.dim{opacity:.45}
 .space h2{font-size:1.15rem;margin:0;font-weight:600}
 .sub{color:var(--muted);font-size:.88rem;display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:3px;font-weight:600}
-.open{color:var(--good);font-weight:800}.closed{color:var(--bad);font-weight:800}
+.sub .open{color:var(--good);font-weight:800}.sub .closed{color:var(--bad);font-weight:800}
 .stars{color:var(--star);font-weight:800}
 .fresh{font-size:.78rem;color:var(--muted);text-align:right;white-space:nowrap;font-weight:600}
 .fresh strong{font-weight:800;display:inline-block;padding:2px 8px;border-radius:4px;margin-bottom:2px}
@@ -106,11 +106,22 @@ header h1 span{color:var(--sky)}
 
 .scrim{position:fixed;inset:0;background:rgba(15,22,41,.45);display:none;align-items:flex-end;justify-content:center;z-index:10;backdrop-filter:blur(3px)}
 .scrim.open{display:flex}
-.sheet{background:var(--surface);width:100%;max-width:580px;border-radius:14px 14px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;animation:up .25s cubic-bezier(.2,.9,.3,1.2)}
+.sheet{color:var(--ink);background:var(--surface);width:100%;max-width:580px;border-radius:14px 14px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;animation:up .25s cubic-bezier(.2,.9,.3,1.2)}
 @media (min-width:640px){.scrim{align-items:center}.sheet{border-radius:12px}}
 @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 .sheet-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .sheet h3{margin:0;font-size:1.5rem;font-weight:600;line-height:1.15}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.acct{flex:none;border:0;background:var(--surface);color:var(--ink);font-weight:700;font-size:.86rem;padding:9px 12px;border-radius:6px;cursor:pointer;box-shadow:var(--shadow);max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct.in{background:var(--ink);color:#fff}
+.gate{text-align:center;padding:10px 4px 6px}
+.gate svg{width:64px;height:64px}
+.gate p{color:var(--muted);font-weight:600;margin:8px auto 14px;max-width:34ch}
+.auth-sheet{max-width:440px}
+.auth-sheet p{color:var(--muted);font-weight:600;margin:6px 0 16px}
+.auth-sheet input{width:100%;font:inherit;font-weight:600;padding:13px 14px;border-radius:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.auth-sheet input:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
+.linkbtn{border:0;background:none;color:var(--sky);font-weight:700;cursor:pointer;padding:10px 0;width:100%}
 .closeX{border:0;background:var(--bg);width:38px;height:38px;border-radius:6px;cursor:pointer;font-size:1rem;flex:none;font-weight:800}
 .tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:8px;margin:16px 0 18px}
 .tab{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:6px;font-weight:700;cursor:pointer;color:var(--muted)}
@@ -167,7 +178,7 @@ footer{margin-top:30px;font-size:.85rem;color:var(--muted)}
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3C17.6 3 7 13.6 7 27.2 7 44 32 61 32 61S57 44 57 27.2C57 13.6 46.4 3 32 3Z" fill="#75BEE9"/><path d="M19.5 20 21.5 10.5 27.5 17.5Z M44.5 20 42.5 10.5 36.5 17.5Z" fill="#002B56"/><ellipse cx="32" cy="28.5" rx="14.5" ry="13.5" fill="#002B56"/><circle cx="26.3" cy="27" r="6.2" fill="#fff"/><circle cx="37.7" cy="27" r="6.2" fill="#fff"/><circle cx="26.8" cy="27.6" r="3" fill="#002B56"/><circle cx="37.2" cy="27.6" r="3" fill="#002B56"/><circle cx="27.9" cy="26.4" r="1.1" fill="#fff"/><circle cx="38.3" cy="26.4" r="1.1" fill="#fff"/><path d="M29.8 32.6h4.4L32 36Z" fill="#FFB35C"/><circle cx="21" cy="34" r="2.2" fill="#FF9FB2" opacity=".85"/><circle cx="43" cy="34" r="2.2" fill="#FF9FB2" opacity=".85"/></svg><div><h1>Study<span>Scout</span></h1><div class="tagline">Study spots at USD, scouted by students</div></div></div>
+    <div class="toprow"><div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3C17.6 3 7 13.6 7 27.2 7 44 32 61 32 61S57 44 57 27.2C57 13.6 46.4 3 32 3Z" fill="#75BEE9"/><path d="M19.5 20 21.5 10.5 27.5 17.5Z M44.5 20 42.5 10.5 36.5 17.5Z" fill="#002B56"/><ellipse cx="32" cy="28.5" rx="14.5" ry="13.5" fill="#002B56"/><circle cx="26.3" cy="27" r="6.2" fill="#fff"/><circle cx="37.7" cy="27" r="6.2" fill="#fff"/><circle cx="26.8" cy="27.6" r="3" fill="#002B56"/><circle cx="37.2" cy="27.6" r="3" fill="#002B56"/><circle cx="27.9" cy="26.4" r="1.1" fill="#fff"/><circle cx="38.3" cy="26.4" r="1.1" fill="#fff"/><path d="M29.8 32.6h4.4L32 36Z" fill="#FFB35C"/><circle cx="21" cy="34" r="2.2" fill="#FF9FB2" opacity=".85"/><circle cx="43" cy="34" r="2.2" fill="#FF9FB2" opacity=".85"/></svg><div><h1>Study<span>Scout</span></h1><div class="tagline">Study spots at USD, scouted by students</div></div></div><button class="acct" id="acctBtn">Sign in</button></div>
     <div class="hello"><span class="owl" id="owl"></span><div class="bubble"><div id="bubble">Hoot hoot! Looking for somewhere to study?</div>
       <div class="status-line"><span class="dot" id="liveDot"></span><span id="liveText">Connecting…</span></div></div></div>
   </header>
@@ -207,6 +218,13 @@ footer{margin-top:30px;font-size:.85rem;color:var(--muted)}
       <button class="tab" role="tab" data-t="reviews">Reviews</button>
     </div>
     <div id="pane"></div>
+  </div>
+</div>
+
+<div class="scrim" id="authScrim" aria-hidden="true">
+  <div class="sheet auth-sheet" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="sheet-head"><h3 id="authTitle">Sign in</h3><button class="closeX" id="authClose" aria-label="Close">✕</button></div>
+    <div id="authBody"></div>
   </div>
 </div>
 
@@ -458,6 +476,7 @@ function renderPane(keepForm){
     document.getElementById("goCheck").onclick = ()=>setTab("checkin");
   }
   if(tab==="checkin"){
+    if(!user){ pane.innerHTML = gateHTML("share check-ins"); document.getElementById("gateBtn").onclick=()=>openAuth(); return; }
     const sum = summarize(s);
     pane.innerHTML = `<div class="note">${sum.mode==="live"?`Last check-in ${ago(sum.last)}. Here now? Help others by sharing what it's like.`:`No one has checked in here in the last 3 hours. Be the first.`}</div>
       ${FIELDS.map(f=>`<fieldset><legend>${f.q}</legend><div class="opts">${f.opts.map((o,i)=>`<button class="opt" data-k="${f.key}" data-v="${i+1}" aria-pressed="${draft[f.key]===i+1}">${o}</button>`).join("")}</div></fieldset>`).join("")}
@@ -473,22 +492,27 @@ function renderPane(keepForm){
   if(tab==="reviews"){
     const ta = document.getElementById("revText"); const keptText = keepForm && ta ? ta.value : "";
     const rs = reviews.filter(r=>r.spaceId===s.id && !hiddenReviews.has(r.id)).sort((a,b)=>b.ts-a.ts), rt = ratingOf(s);
-    pane.innerHTML = `
+    const listHTML = `<div class="section-t">${rt?`★ ${rt.avg.toFixed(1)} from ${rt.n} review${rt.n>1?"s":""}`:"No reviews yet"}</div>
+      ${rs.map(r=>`<div class="review"><div class="top"><span class="stars">${"★".repeat(r.stars)}<span style="color:var(--line)">${"★".repeat(5-r.stars)}</span></span><span>${ago(r.ts)}</span></div>${r.text?`<p>${esc(r.text)}</p>`:""}<button class="report" data-id="${r.id}">Report</button></div>`).join("")}`;
+    if(!user){
+      pane.innerHTML = gateHTML("write reviews") + `<div class="msg" id="msg" role="status"></div>` + listHTML;
+      document.getElementById("gateBtn").onclick=()=>openAuth();
+    } else {
+      pane.innerHTML = `
       <div class="section-t" style="margin-top:0">Write a review</div>
       <div class="starpick" role="group" aria-label="Star rating">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${n<=stars?'on':''}" aria-label="${n} star${n>1?'s':''}">★</button>`).join("")}</div>
       <textarea id="revText" maxlength="280" placeholder="Best seats, when it's quiet, anything a new student should know"></textarea>
       <div class="count" id="revCount">0/280</div>
       <button class="primary" id="sendRev" disabled>Post review</button>
-      <div class="msg" id="msg" role="status"></div>
-      <div class="section-t">${rt?`★ ${rt.avg.toFixed(1)} from ${rt.n} review${rt.n>1?"s":""}`:"No reviews yet"}</div>
-      ${rs.map(r=>`<div class="review"><div class="top"><span class="stars">${"★".repeat(r.stars)}<span style="color:var(--line)">${"★".repeat(5-r.stars)}</span></span><span>${ago(r.ts)}</span></div>${r.text?`<p>${esc(r.text)}</p>`:""}<button class="report" data-id="${r.id}">Report</button></div>`).join("")}`;
-    const t = document.getElementById("revText"), btn = document.getElementById("sendRev");
-    t.value = keptText;
-    const upd = ()=>{ document.getElementById("revCount").textContent = t.value.length+"/280"; btn.disabled = !stars; };
-    t.addEventListener("input", upd); upd();
-    pane.querySelectorAll(".starpick button").forEach(b=>b.addEventListener("click",()=>{
-      stars=+b.dataset.n; pane.querySelectorAll(".starpick button").forEach(x=>x.classList.toggle("on",+x.dataset.n<=stars)); upd(); }));
-    btn.onclick = sendReview;
+      <div class="msg" id="msg" role="status"></div>` + listHTML;
+      const t = document.getElementById("revText"), btn = document.getElementById("sendRev");
+      t.value = keptText;
+      const upd = ()=>{ document.getElementById("revCount").textContent = t.value.length+"/280"; btn.disabled = !stars; };
+      t.addEventListener("input", upd); upd();
+      pane.querySelectorAll(".starpick button").forEach(b=>b.addEventListener("click",()=>{
+        stars=+b.dataset.n; pane.querySelectorAll(".starpick button").forEach(x=>x.classList.toggle("on",+x.dataset.n<=stars)); upd(); }));
+      btn.onclick = sendReview;
+    }
     pane.querySelectorAll(".report").forEach(b=>b.addEventListener("click",()=>reportReview(+b.dataset.id)));
   }
 }
@@ -498,16 +522,24 @@ const toCheckin = r => ({id:r.id, spaceId:r.space_id, noise:r.noise, busy:r.busy
 const toReview  = r => ({id:r.id, spaceId:r.space_id, stars:r.stars, text:r.body||"", ts:Date.parse(r.created_at)});
 function addUnique(list, item){ if(!list.some(x=>x.id===item.id)) list.push(item); }
 
+// What to tell people when posting fails
+function postError(error){
+  console.error(error);
+  if(error && (error.code==="42501" || error.status===401 || error.status===403))
+    return "Please sign in with your USD email to post.";
+  return "That didn't send. Check your connection and try again.";
+}
 async function sendCheckin(){
   const btn=document.getElementById("sendCheck"); btn.disabled=true;
   const {data, error} = await db.from("checkins")
     .insert({space_id:current.id, noise:draft.noise, busy:draft.busy, outlets:draft.outlets, wifi:draft.wifi})
-    .select().single();
-  if(error){ console.error(error); btn.disabled=false; setMsg("That didn't send. Check your connection and try again.","err"); return; }
+    .select(CHECKIN_COLS).single();
+  if(error){ console.error(error); btn.disabled=false; setMsg(postError(error),"err"); return; }
   addUnique(checkins, toCheckin(data)); draft={}; updateStatus(); render();
   closeSheet(); celebrate("Thanks, scout!", "Your check-in helps other students find a spot.");
 }
 async function reportReview(id){
+  if(!user){ openAuth("Sign in with your USD email to report reviews."); return; }
   if(!confirm("Report this review as inappropriate? It will be hidden for you and sent to the StudyScout team.")) return;
   hiddenReviews.add(id); saveSet("hiddenReviews", hiddenReviews); renderPane(true);
   const {error} = await db.from("review_reports").insert({review_id:id});
@@ -517,8 +549,8 @@ async function reportReview(id){
 async function sendReview(){
   const btn=document.getElementById("sendRev"); btn.disabled=true;
   const text=document.getElementById("revText").value.trim().slice(0,280);
-  const {data, error} = await db.from("reviews").insert({space_id:current.id, stars, body:text||null}).select().single();
-  if(error){ console.error(error); btn.disabled=false; setMsg("That didn't send. Check your connection and try again.","err"); return; }
+  const {data, error} = await db.from("reviews").insert({space_id:current.id, stars, body:text||null}).select(REVIEW_COLS).single();
+  if(error){ console.error(error); btn.disabled=false; setMsg(postError(error),"err"); return; }
   addUnique(reviews, toReview(data)); stars=0; renderPane(); render(); celebrate("Hoot hoot!", "Your review is live. Future scouts thank you!");
 }
 document.getElementById("closeBtn").onclick = closeSheet;
@@ -543,6 +575,72 @@ document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
 
 // ---------- live data ----------
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const CHECKIN_COLS = "id,space_id,noise,busy,outlets,wifi,created_at";
+const REVIEW_COLS  = "id,space_id,stars,body,created_at";
+
+// ---------- USD email sign-in ----------
+// Students type their @sandiego.edu email, get a link, and tap it. No passwords.
+// Browsing works for everyone; posting needs sign-in (enforced by Supabase security rules too).
+let user = null;
+const isUSD = e => /^[^\s@]+@sandiego\.edu$/i.test(e.trim());
+function gateHTML(action){
+  return `<div class="gate">${owlSVG("normal")}<p>Only USD students can ${action}. Sign in with your @sandiego.edu email, no password needed.</p>
+    <button class="primary" id="gateBtn">Sign in with USD email</button></div>`;
+}
+function setUser(u){
+  user = u;
+  const b = document.getElementById("acctBtn");
+  b.textContent = u ? u.email.split("@")[0] : "Sign in";
+  b.classList.toggle("in", !!u);
+  b.setAttribute("aria-label", u ? `Signed in as ${u.email}` : "Sign in");
+  if(current && document.getElementById("scrim").classList.contains("open")) renderPane(true);
+  if(u && document.getElementById("authScrim").classList.contains("open")) renderAuth();
+}
+function openAuth(reason){
+  renderAuth(reason);
+  const sc=document.getElementById("authScrim"); sc.classList.add("open"); sc.setAttribute("aria-hidden","false");
+  const f=document.getElementById("authEmail"); if(f) f.focus();
+}
+function closeAuth(){ const sc=document.getElementById("authScrim"); sc.classList.remove("open"); sc.setAttribute("aria-hidden","true"); }
+function renderAuth(reason){
+  const body=document.getElementById("authBody"), title=document.getElementById("authTitle");
+  if(user){
+    title.textContent="You're signed in";
+    body.innerHTML = `<p>Signed in as <b>${esc(user.email)}</b>. You can check in, write reviews, and report reviews.</p>
+      <button class="primary" id="authDone">Done</button><button class="linkbtn" id="signOut">Sign out</button>`;
+    document.getElementById("authDone").onclick=closeAuth;
+    document.getElementById("signOut").onclick=async()=>{ await db.auth.signOut(); closeAuth(); };
+    return;
+  }
+  title.textContent="Sign in to post";
+  const local = location.protocol==="file:";
+  body.innerHTML = `<p>${esc(reason||"Use your @sandiego.edu email. We'll send you a sign-in link, no password needed.")}</p>
+    ${local?`<div class="note">Heads up: sign-in only works on your live link, not the file on your computer.</div>`:""}
+    <input type="email" id="authEmail" placeholder="you@sandiego.edu" autocomplete="email" aria-label="USD email">
+    <button class="primary" id="authSend">Send sign-in link</button>
+    <div class="msg" id="authMsg" role="status"></div>`;
+  const input=document.getElementById("authEmail"), send=document.getElementById("authSend"), msg=document.getElementById("authMsg");
+  const go = async()=>{
+    const email=input.value.trim().toLowerCase();
+    if(!isUSD(email)){ msg.className="msg err"; msg.textContent="Please use your @sandiego.edu email."; return; }
+    send.disabled=true; msg.className="msg"; msg.textContent="Sending…";
+    const {error} = await db.auth.signInWithOtp({email, options:{emailRedirectTo: location.origin + location.pathname}});
+    send.disabled=false;
+    if(error){
+      console.error(error); msg.className="msg err";
+      msg.textContent = (error.status===429 || /rate/i.test(error.message||"")) ? "Too many sign-in emails were sent. Wait a few minutes and try again." : "Couldn't send the link. Try again in a moment.";
+      return;
+    }
+    msg.className="msg ok"; msg.textContent="Check your USD email for a sign-in link. Open it on the device you want to use StudyScout on.";
+  };
+  send.onclick=go; input.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
+}
+document.getElementById("acctBtn").onclick=()=>openAuth();
+document.getElementById("authClose").onclick=closeAuth;
+document.getElementById("authScrim").addEventListener("click",e=>{ if(e.target.id==="authScrim") closeAuth(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeAuth(); });
+db.auth.getSession().then(({data})=>setUser(data.session ? data.session.user : null));
+db.auth.onAuthStateChange((_event, session)=>setUser(session ? session.user : null));
 const dot=document.getElementById("liveDot"), txt=document.getElementById("liveText");
 function updateStatus(){
   const n = checkins.filter(r=>Date.now()-r.ts<LIVE_MS).length;
@@ -552,8 +650,8 @@ function updateStatus(){
 async function loadAll(){
   const since = new Date(Date.now()-HISTORY_MS).toISOString();
   const [c, r] = await Promise.all([
-    db.from("checkins").select("*").gte("created_at", since).order("created_at",{ascending:false}).limit(5000),
-    db.from("reviews").select("*").order("created_at",{ascending:false}).limit(500),
+    db.from("checkins").select(CHECKIN_COLS).gte("created_at", since).order("created_at",{ascending:false}).limit(5000),
+    db.from("reviews").select(REVIEW_COLS).order("created_at",{ascending:false}).limit(500),
   ]);
   if(c.error || r.error){ console.error(c.error||r.error); dot.classList.remove("live"); txt.textContent="Couldn't reach the database. Check your connection and reload."; return; }
   checkins = c.data.map(toCheckin); reviews = r.data.map(toReview);
